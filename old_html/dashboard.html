@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicFix - User Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <i class="fa-solid fa-map-location-dot"></i> CivicFix
+    </div>
+    <nav class="nav-menu">
+      <a href="#" class="nav-item active">
+        <i class="fa-solid fa-house"></i> Dashboard
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fa-solid fa-plus-circle"></i> Report Issue
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fa-solid fa-list"></i> My Reports
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fa-solid fa-gear"></i> Settings
+      </a>
+    </nav>
+    <div style="margin-top: auto;">
+      <a href="index.html" class="nav-item" style="color: #f87171;">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <h1>Overview</h1>
+      <div class="profile-btn">
+        <div class="profile-avatar">A</div>
+        <span style="font-weight: 500; font-size: 0.9rem; padding-right: 0.5rem;">Alex</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--dash-primary-light); color: var(--dash-primary);">
+          <i class="fa-solid fa-file-lines"></i>
+        </div>
+        <div>
+          <div class="stat-title">Total Reports</div>
+          <p class="stat-value">12</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--dash-warning-light); color: #d97706;">
+          <i class="fa-solid fa-clock"></i>
+        </div>
+        <div>
+          <div class="stat-title">In Progress</div>
+          <p class="stat-value">3</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--dash-success-light); color: #059669;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <div class="stat-title">Resolved</div>
+          <p class="stat-value">8</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="list-section">
+      <div class="list-header">
+        Recent Activity
+        <a href="#" style="font-size: 0.9rem; color: var(--dash-primary); font-weight: 500;">View all</a>
+      </div>
+
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-icon"><i class="fa-solid fa-road"></i></div>
+          <div>
+            <div class="item-title">Pothole on Main Street</div>
+            <div class="item-meta">Reported Oct 12, 2026 &bull; Transport Dept.</div>
+          </div>
+        </div>
+        <div>
+          <span class="badge badge-warning">In Progress</span>
+        </div>
+      </div>
+
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-icon"><i class="fa-solid fa-lightbulb"></i></div>
+          <div>
+            <div class="item-title">Broken Streetlight</div>
+            <div class="item-meta">Reported Oct 05, 2026 &bull; Electrical Dept.</div>
+          </div>
+        </div>
+        <div>
+          <span class="badge badge-success">Resolved</span>
+        </div>
+      </div>
+
+      <div class="list-item">
+        <div class="item-info">
+          <div class="item-icon"><i class="fa-solid fa-trash"></i></div>
+          <div>
+            <div class="item-title">Uncollected Garbage</div>
+            <div class="item-meta">Reported Oct 15, 2026 &bull; Sanitation Dept.</div>
+          </div>
+        </div>
+        <div>
+          <span class="badge badge-primary">Pending Review</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+</body>
+</html>

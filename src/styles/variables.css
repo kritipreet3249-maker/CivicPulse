@@ -1,0 +1,117 @@
+:root {
+  color-scheme: dark;
+
+  /* Screen Reference Canvas & Surfaces */
+  --bg-main: #141419;
+  --bg-sidebar: #101015;
+  --bg-card: #1E1E26;
+  --bg-card-raised: #252530;
+  --bg-hover: #2C2C38;
+  --bg-card-tint: rgba(236, 161, 166, 0.12);
+
+  /* Dusty Rose / Blush Pink Accents (Screenshot Match) */
+  --accent-primary: #ECA1A6;
+  --accent-hover: #F2B2B6;
+  --accent-soft: #38262C;
+  --accent-text-contrast: #141419;
+
+  /* Typography */
+  --text-primary: #F0F0F5;
+  --text-secondary: #A5A5B5;
+  --text-muted: #787888;
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, Monaco, monospace;
+
+  /* Borders & Dividers */
+  --border: #2E2E3A;
+  --border-subtle: #24242E;
+  --border-focus: #ECA1A6;
+
+  /* Restrained Muted Semantic Status Accents */
+  --status-pending: #D8B77A;
+  --status-pending-bg: rgba(216, 183, 122, 0.14);
+  --status-pending-border: rgba(216, 183, 122, 0.35);
+
+  --status-progress: #91A8C9;
+  --status-progress-bg: rgba(145, 168, 201, 0.14);
+  --status-progress-border: rgba(145, 168, 201, 0.35);
+
+  --status-resolved: #87B89A;
+  --status-resolved-bg: rgba(135, 184, 154, 0.14);
+  --status-resolved-border: rgba(135, 184, 154, 0.35);
+
+  --status-rejected: #ECA1A6;
+  --status-rejected-bg: rgba(236, 161, 166, 0.14);
+  --status-rejected-border: rgba(236, 161, 166, 0.35);
+
+  /* Priority Accents */
+  --priority-low: #8E8E9E;
+  --priority-low-bg: rgba(142, 142, 158, 0.12);
+  --priority-medium: #91A8C9;
+  --priority-medium-bg: rgba(145, 168, 201, 0.14);
+  --priority-high: #D8B77A;
+  --priority-high-bg: rgba(216, 183, 122, 0.14);
+  --priority-urgent: #ECA1A6;
+  --priority-urgent-bg: rgba(236, 161, 166, 0.18);
+
+  /* Geometry & Radii */
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* Minimal Clean Shadows (No glowing borders) */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.55);
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Layout */
+  --max-content-width: 1380px;
+
+  /* Backward Compatibility Aliases for Seamless Legacy Component Rendering */
+  --primary-ink: var(--text-primary);
+  --pure-black: #08080B;
+  --secondary-text: var(--text-secondary);
+  --muted-text: var(--text-muted);
+  --main-bg: var(--bg-main);
+  --card-surface: var(--bg-card);
+  --subtle-surface: var(--bg-card-raised);
+  --hover-surface: var(--bg-hover);
+  --borders: var(--border);
+  --borders-hover: var(--border);
+  --borders-subtle: var(--border-subtle);
+
+  --brand-primary: var(--accent-primary);
+  --brand-primary-hover: var(--accent-hover);
+  --brand-secondary: #C58893;
+  --brand-gradient: var(--accent-primary);
+  --brand-gradient-hover: var(--accent-hover);
+  --brand-gradient-subtle: var(--bg-card-tint);
+  --brand-glow: none;
+  --shadow-brand-btn: none;
+
+  --status-submitted: var(--status-pending);
+  --status-submitted-bg: var(--status-pending-bg);
+  --status-submitted-border: var(--status-pending-border);
+  --status-review: var(--status-pending);
+  --status-review-bg: var(--status-pending-bg);
+  --status-review-border: var(--status-pending-border);
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+  --transition-normal: 180ms ease;
+}
+

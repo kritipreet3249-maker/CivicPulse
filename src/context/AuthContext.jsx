@@ -6,7 +6,20 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const storedUser = getStoredData(STORAGE_KEYS.CURRENT_USER, DEMO_USERS[0]);
+    let storedUser = getStoredData(STORAGE_KEYS.CURRENT_USER);
+    if (!getStoredData(STORAGE_KEYS.AUTH_MIGRATION)) {
+      const wasAutomaticallySignedIn = storedUser?.id === DEMO_USERS[0].id
+        && storedUser?.role === 'citizen';
+      const migrationComplete = !wasAutomaticallySignedIn
+        || removeStoredData(STORAGE_KEYS.CURRENT_USER);
+      if (wasAutomaticallySignedIn) {
+        storedUser = null;
+      }
+      if (migrationComplete) {
+        setStoredData(STORAGE_KEYS.AUTH_MIGRATION, true);
+      }
+    }
+
     if (storedUser && !['citizen', 'admin'].includes(storedUser.role)) {
       removeStoredData(STORAGE_KEYS.CURRENT_USER);
       return null;
@@ -14,23 +27,22 @@ export const AuthProvider = ({ children }) => {
     return storedUser;
   });
 
-  const loginAsDemoUser = useCallback((identifier) => {
-    // Match by role string ("citizen", "admin") or user id ("USR-101", etc.)
-    const found = DEMO_USERS.find(u => u.role === identifier || u.id === identifier);
-    if (found) {
-      setStoredData(STORAGE_KEYS.CURRENT_USER, found);
-      setUser(found);
-      return found;
+  const loginWithCredentials = useCallback((email, _password, requestedRole = 'citizen') => {
+    if (user) {
+      return { success: false, error: 'Log out of your current account before signing in to another account.' };
     }
-    return null;
-  }, []);
 
-  const loginWithCredentials = useCallback((email, _password) => {
     const normalizedEmail = email.trim().toLowerCase();
+    if (!['citizen', 'admin'].includes(requestedRole)) {
+      return { success: false, error: 'Please select a valid account type.' };
+    }
 
     // Check against demo accounts
     const found = DEMO_USERS.find(u => u.email.toLowerCase() === normalizedEmail);
     if (found) {
+      if (found.role !== requestedRole) {
+        return { success: false, error: `This email belongs to a ${found.role} account. Select the matching account type.` };
+      }
       setStoredData(STORAGE_KEYS.CURRENT_USER, found);
       setUser(found);
       return { success: true, user: found };
@@ -42,32 +54,22 @@ export const AuthProvider = ({ children }) => {
       if (!['citizen', 'admin'].includes(registeredUser.role)) {
         return { success: false, error: 'This account role is no longer supported.' };
       }
+      if (registeredUser.role !== requestedRole) {
+        return { success: false, error: `This email belongs to a ${registeredUser.role} account. Select the matching account type.` };
+      }
       setStoredData(STORAGE_KEYS.CURRENT_USER, registeredUser);
       setUser(registeredUser);
       return { success: true, user: registeredUser };
     }
 
-    // Allow custom login in demo mode
-    if (normalizedEmail && normalizedEmail.includes('@')) {
-      const customUser = {
-        id: `USR-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: normalizedEmail.split('@')[0].replace('.', ' '),
-        email: normalizedEmail,
-        role: 'citizen',
-        department: null,
-        avatarInitial: normalizedEmail.charAt(0).toUpperCase(),
-        phone: '+1 (555) 000-0000',
-        joinedDate: new Date().toISOString()
-      };
-      setStoredData(STORAGE_KEYS.CURRENT_USER, customUser);
-      setUser(customUser);
-      return { success: true, user: customUser };
+    return { success: false, error: 'No account was found for this email. Create an account first.' };
+  }, [user]);
+
+  const registerUser = useCallback(({ name, email, phone, role = 'citizen' }) => {
+    if (user) {
+      return { success: false, error: 'Log out of your current account before creating another account.' };
     }
 
-    return { success: false, error: 'Please enter a valid email address.' };
-  }, []);
-
-  const registerCitizen = useCallback(({ name, email, phone }) => {
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
     const registeredUsers = getStoredData(STORAGE_KEYS.REGISTERED_USERS, []);
@@ -79,6 +81,10 @@ export const AuthProvider = ({ children }) => {
       return { success: false, error: 'Enter your name and email address.' };
     }
 
+    if (!['citizen', 'admin'].includes(role)) {
+      return { success: false, error: 'Please select a valid account type.' };
+    }
+
     if (emailExists) {
       return { success: false, error: 'An account with this email already exists.' };
     }
@@ -87,8 +93,8 @@ export const AuthProvider = ({ children }) => {
       id: `USR-${Date.now()}`,
       name: normalizedName,
       email: normalizedEmail,
-      role: 'citizen',
-      department: null,
+      role,
+      department: role === 'admin' ? 'City Governance' : null,
       avatarInitial: normalizedName.charAt(0).toUpperCase(),
       phone: phone.trim(),
       joinedDate: new Date().toISOString()
@@ -101,7 +107,7 @@ export const AuthProvider = ({ children }) => {
     setStoredData(STORAGE_KEYS.CURRENT_USER, newUser);
     setUser(newUser);
     return { success: true, user: newUser };
-  }, []);
+  }, [user]);
 
   const logout = useCallback(() => {
     removeStoredData(STORAGE_KEYS.CURRENT_USER);
@@ -121,12 +127,10 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider value={{
       user,
       isAuthenticated: !!user,
-      loginAsDemoUser,
       loginWithCredentials,
-      registerCitizen,
+      registerUser,
       logout,
       updateProfile,
-      demoUsers: DEMO_USERS
     }}>
       {children}
     </AuthContext.Provider>

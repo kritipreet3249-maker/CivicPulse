@@ -12,6 +12,7 @@ import AccessDenied from '../pages/public/AccessDenied';
 import CityMap from '../pages/public/CityMap';
 import PublicBoard from '../pages/public/PublicBoard';
 import NotificationCenter from '../pages/public/NotificationCenter';
+import ReactRoadmap from '../pages/public/ReactRoadmap';
 
 // Citizen Pages
 import CitizenDashboard from '../pages/citizen/CitizenDashboard';
@@ -38,6 +39,7 @@ const AppRoutes = () => {
       <Route path="/city-map" element={<Navigate to="/map" replace />} />
       <Route path="/public-board" element={<PublicBoard />} />
       <Route path="/notifications" element={<NotificationCenter />} />
+      <Route path="/roadmap" element={<ReactRoadmap />} />
       <Route path="/unauthorized" element={<AccessDenied />} />
 
       {/* 2. Citizen Routes */}

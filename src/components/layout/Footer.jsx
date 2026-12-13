@@ -53,6 +53,7 @@ const Footer = () => {
               <li><Link to="/" style={{ color: 'var(--secondary-text)' }}>{t('Home Portal')}</Link></li>
               <li><Link to="/report" style={{ color: 'var(--secondary-text)' }}>{t('Report an Issue')}</Link></li>
               <li><Link to="/complaints" style={{ color: 'var(--secondary-text)' }}>{t('Track Complaints')}</Link></li>
+              <li><Link to="/roadmap" style={{ color: 'var(--secondary-text)' }}>React Development Roadmap</Link></li>
               <li><Link to="/contact" style={{ color: 'var(--secondary-text)' }}>{t('Contact & Support')}</Link></li>
               <li><Link to="/login" style={{ color: 'var(--secondary-text)' }}>{t('Demo Login / Role Switcher')}</Link></li>
             </ul>

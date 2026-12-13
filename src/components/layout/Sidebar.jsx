@@ -17,18 +17,11 @@ import { useLanguage } from '../../context/LanguageContext';
 import LanguageSelector from '../common/LanguageSelector';
 
 const Sidebar = ({ isMobileOpen, closeMobileMenu }) => {
-  const { user, logout, loginAsDemoUser } = useAuth();
+  const { user, logout } = useAuth();
   const { complaints } = useComplaints();
   const { unreadCount } = useNotifications();
   const navigate = useNavigate();
   const { t } = useLanguage();
-
-  const handleRoleSwitch = (role) => {
-    loginAsDemoUser(role);
-    closeMobileMenu?.();
-    if (role === 'citizen') navigate('/dashboard');
-    else if (role === 'admin') navigate('/admin/dashboard');
-  };
 
   const getNavLinks = () => {
     if (!user) {
@@ -200,7 +193,7 @@ const Sidebar = ({ isMobileOpen, closeMobileMenu }) => {
           })}
         </div>
 
-        {/* Bottom Section: Active Profile & Quick Role Switchers */}
+        {/* Bottom Section: Active Profile */}
         <div
           style={{
             padding: '1rem',
@@ -273,44 +266,6 @@ const Sidebar = ({ isMobileOpen, closeMobileMenu }) => {
             </div>
           )}
 
-          {/* Quick Demo Switcher Tabs */}
-          <div style={{ fontSize: '0.6875rem', color: '#656573', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 600 }}>
-            {t('Quick Demo Persona')}
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '4px' }}>
-            <button
-              onClick={() => handleRoleSwitch('citizen')}
-              style={{
-                padding: '4px 0',
-                fontSize: '0.6875rem',
-                fontWeight: 600,
-                borderRadius: '6px',
-                border: '1px solid',
-                borderColor: user?.role === 'citizen' ? '#ECA1A6' : '#262633',
-                backgroundColor: user?.role === 'citizen' ? 'rgba(236, 161, 166, 0.15)' : '#16161D',
-                color: user?.role === 'citizen' ? '#ECA1A6' : '#8E8E9A',
-                cursor: 'pointer'
-              }}
-            >
-              {t('Citizen')}
-            </button>
-            <button
-              onClick={() => handleRoleSwitch('admin')}
-              style={{
-                padding: '4px 0',
-                fontSize: '0.6875rem',
-                fontWeight: 600,
-                borderRadius: '6px',
-                border: '1px solid',
-                borderColor: user?.role === 'admin' ? '#ECA1A6' : '#262633',
-                backgroundColor: user?.role === 'admin' ? 'rgba(236, 161, 166, 0.15)' : '#16161D',
-                color: user?.role === 'admin' ? '#ECA1A6' : '#8E8E9A',
-                cursor: 'pointer'
-              }}
-            >
-              {t('Admin')}
-            </button>
-          </div>
           <LanguageSelector style={{ width: '100%', marginTop: '0.75rem', borderRadius: '8px' }} />
         </div>
       </aside>

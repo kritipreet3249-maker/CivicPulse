@@ -38,8 +38,9 @@ export const ComplaintProvider = ({ children }) => {
     return complaints.find(c => c.id === id) || null;
   }, [complaints]);
 
+  
   // Create new complaint
-  const createComplaint = useCallback(({
+  const createComplaint = useCallback(async ({
     title,
     category,
     description,
@@ -54,15 +55,13 @@ export const ComplaintProvider = ({ children }) => {
     const now = new Date().toISOString();
     const dueDate = addDays(now, priority === 'Urgent' ? 3 : priority === 'High' ? 5 : 7);
 
-    const initialTimeline = [
-      {
-        id: `EVT-${Date.now()}-001`,
-        status: STATUSES.SUBMITTED,
-        message: 'Complaint submitted successfully.',
-        updatedBy: user.name || 'Citizen User',
-        timestamp: now
-      }
-    ];
+    const initialTimeline = [{
+      id: `EVT-${Date.now()}-001`,
+      status: STATUSES.SUBMITTED,
+      message: 'Complaint submitted successfully.',
+      updatedBy: user.name || 'Citizen User',
+      timestamp: now
+    }];
 
     const newComplaint = {
       id: newId,
@@ -85,23 +84,41 @@ export const ComplaintProvider = ({ children }) => {
       dueDate,
       resolutionNote: '',
       image: image || null,
-      timeline: initialTimeline
+      timeline: initialTimeline,
+      upvotes: []
     };
 
-    const updated = [newComplaint, ...complaints];
-    setComplaints(updated);
-    setStoredData(STORAGE_KEYS.COMPLAINTS, updated);
+    try {
+      const response = await fetch('http://localhost:5000/api/complaints', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newComplaint)
+      });
 
-    // Simulated in-app notification
-    addNotification({
-      recipientId: user.id,
-      complaintId: newId,
-      type: 'submitted',
-      title: 'Complaint Registered',
-      message: `Your grievance "${newComplaint.title}" has been registered as ${newId}.`
-    });
+      const result = await response.json();
 
-    return { success: true, complaint: newComplaint };
+      if (!response.ok) {
+        return { success: false, error: result.error || 'Submission failed.' };
+      }
+
+      const updated = [newComplaint, ...complaints];
+      setComplaints(updated);
+      setStoredData(STORAGE_KEYS.COMPLAINTS, updated);
+
+      addNotification({
+        recipientId: user.id,
+        complaintId: newId,
+        type: 'submitted',
+        title: 'Complaint Registered',
+        message: `Your grievance "${newComplaint.title}" has been registered as ${newId}.`
+      });
+
+      return { success: true, complaint: newComplaint };
+
+    } catch (error) {
+      console.error(error);
+      return { success: false, error: 'Could not connect to backend.' };
+    }
   }, [complaints, user, addNotification]);
 
   // Update Status & Administrative Records

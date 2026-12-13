@@ -3,14 +3,12 @@ import { Link } from 'react-router-dom';
 import {
   Search,
   X,
-  Download,
   Bookmark,
   BookmarkPlus,
   Trash2,
   Clock,
   ThumbsUp,
-  Filter,
-  CheckCircle2
+  Filter
 } from 'lucide-react';
 import StatusBadge from '../../components/common/StatusBadge';
 import PriorityBadge from '../../components/common/PriorityBadge';
@@ -19,13 +17,13 @@ import Pagination from '../../components/common/Pagination';
 import { useComplaints } from '../../context/ComplaintContext';
 import { ISSUE_CATEGORIES, DEPARTMENTS, PRIORITIES } from '../../constants/appConstants';
 import { STATUS_LIST, STATUSES } from '../../constants/complaintStatuses';
-import { filterAndSortComplaints, calculateSLARemaining, exportComplaintsToCSV } from '../../utils/complaintUtils';
+import { filterAndSortComplaints, calculateSLARemaining } from '../../utils/complaintUtils';
 import { formatDate } from '../../utils/dateUtils';
 
-const PAGE_SIZE = 7;
+const PAGE_SIZE = 15;
 
 const AdminComplaints = () => {
-  const { complaints, savedFilters, saveCustomFilter, deleteCustomFilter, updateComplaintStatus } = useComplaints();
+  const { complaints, savedFilters, saveCustomFilter, deleteCustomFilter } = useComplaints();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -92,12 +90,6 @@ const AdminComplaints = () => {
     setShowSaveFilterModal(false);
   };
 
-  const handleResolve = (complaint) => {
-    updateComplaintStatus(complaint.id, STATUSES.RESOLVED, {
-      resolutionNote: 'Marked resolved by administrator from the complaints list.'
-    });
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
       {/* Header */}
@@ -117,16 +109,6 @@ const AdminComplaints = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.65rem' }}>
-          <button
-            onClick={() => exportComplaintsToCSV(filteredList, 'civicpulse_filtered_records.csv')}
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            <Download size={15} />
-            <span>Export CSV ({filteredList.length})</span>
-          </button>
-        </div>
       </div>
 
       {/* Feature I: Saved Filters Quick Bar */}
@@ -180,7 +162,7 @@ const AdminComplaints = () => {
         <button
           onClick={() => setShowSaveFilterModal(true)}
           className="btn btn-ghost btn-sm"
-          style={{ fontSize: '0.72rem', color: '#ECA1A6', padding: '2px 8px' }}
+          style={{ fontSize: '0.72rem', color: 'black', padding: '2px 8px' }}
         >
           <BookmarkPlus size={13} style={{ display: 'inline', marginRight: '3px' }} />
           Save Current Filter
@@ -422,16 +404,6 @@ const AdminComplaints = () => {
                         </td>
                         <td style={{ padding: '0.75rem', textAlign: 'right' }}>
                           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
-                            <button
-                              type="button"
-                              onClick={() => handleResolve(c)}
-                              className="btn btn-primary btn-sm"
-                              disabled={c.status === STATUSES.RESOLVED}
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                            >
-                              <CheckCircle2 size={14} />
-                              {c.status === STATUSES.RESOLVED ? 'Resolved' : 'Resolve'}
-                            </button>
                             <Link
                               to={`/admin/complaints/${c.id}`}
                               className="btn btn-secondary btn-sm"

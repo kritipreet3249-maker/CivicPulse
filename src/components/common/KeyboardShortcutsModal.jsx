@@ -18,7 +18,6 @@ const SHORTCUT_GROUPS = [
     shortcuts: [
       { keys: ['Ctrl', 'K'], description: 'Open Global Command & Search Palette' },
       { keys: ['Alt', 'D'], description: 'Toggle Compact Grid Density' },
-      { keys: ['Alt', 'E'], description: 'Trigger Complaints CSV Export' },
       { keys: ['?'], description: 'Show / Hide Keyboard Shortcuts Modal' },
       { keys: ['Esc'], description: 'Dismiss Dialogs & Overlays' }
     ]

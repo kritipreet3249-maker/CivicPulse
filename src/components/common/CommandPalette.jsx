@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, LayoutDashboard, Map, Users, PlusCircle, FileText, Bell, Shield, ArrowRight, Download } from 'lucide-react';
+import { Search, X, LayoutDashboard, Map, Users, PlusCircle, FileText, Bell, ArrowRight } from 'lucide-react';
 import { useComplaints } from '../../context/ComplaintContext';
 import { useAuth } from '../../context/AuthContext';
-import { exportComplaintsToCSV } from '../../utils/complaintUtils';
+import { useLanguage } from '../../context/LanguageContext';
 
 const CommandPalette = ({ isOpen, onClose }) => {
   const [query, setQuery] = useState('');
@@ -11,7 +11,8 @@ const CommandPalette = ({ isOpen, onClose }) => {
   const inputRef = useRef(null);
   const navigate = useNavigate();
   const { complaints } = useComplaints();
-  const { user, loginAsDemoUser } = useAuth();
+  const { user } = useAuth();
+  const { t } = useLanguage();
 
   useEffect(() => {
     if (isOpen) {
@@ -65,14 +66,6 @@ const CommandPalette = ({ isOpen, onClose }) => {
       subtitle: 'System alerts and status updates',
       icon: Bell,
       run: () => navigate('/notifications')
-    },
-    {
-      id: 'act-export',
-      type: 'action',
-      title: 'Export Complaints to CSV',
-      subtitle: 'Download complete dataset as a CSV spreadsheet',
-      icon: Download,
-      run: () => exportComplaintsToCSV(complaints)
     }
   ];
 
@@ -84,6 +77,9 @@ const CommandPalette = ({ isOpen, onClose }) => {
           c.id.toLowerCase().includes(q) ||
           c.title.toLowerCase().includes(q) ||
           c.category.toLowerCase().includes(q) ||
+          t(c.category).toLowerCase().includes(q) ||
+          c.status.toLowerCase().includes(q) ||
+          t(c.status).toLowerCase().includes(q) ||
           (c.location?.area && c.location.area.toLowerCase().includes(q))
         )
         .slice(0, 5)
@@ -91,7 +87,7 @@ const CommandPalette = ({ isOpen, onClose }) => {
           id: c.id,
           type: 'complaint',
           title: `${c.id}: ${c.title}`,
-          subtitle: `${c.status} • ${c.category} • ${c.location?.area || 'Metro City'}`,
+          subtitle: `${t(c.status)} • ${t(c.category)} • ${c.location?.area || 'Metro City'}`,
           icon: FileText,
           run: () => {
             if (user?.role === 'admin') navigate(`/admin/complaints/${c.id}`);
@@ -101,10 +97,22 @@ const CommandPalette = ({ isOpen, onClose }) => {
     : [];
 
   const filteredNavActions = q
-    ? navActions.filter(a => a.title.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q))
+    ? navActions.filter(a =>
+        a.title.toLowerCase().includes(q) ||
+        a.subtitle.toLowerCase().includes(q) ||
+        t(a.title).toLowerCase().includes(q) ||
+        t(a.subtitle).toLowerCase().includes(q)
+      )
     : navActions;
 
-  const allItems = [...matchingComplaints, ...filteredNavActions];
+  const allItems = [
+    ...matchingComplaints,
+    ...filteredNavActions.map(action => ({
+      ...action,
+      title: t(action.title),
+      subtitle: t(action.subtitle)
+    }))
+  ];
 
   useEffect(() => {
     if (!isOpen) return;
@@ -178,7 +186,7 @@ const CommandPalette = ({ isOpen, onClose }) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a complaint ID, sector name, action, or route..."
+            placeholder={t('Type a complaint ID, sector name, action, or route...')}
             style={{
               flex: 1,
               backgroundColor: 'transparent',
@@ -201,7 +209,9 @@ const CommandPalette = ({ isOpen, onClose }) => {
         <div style={{ maxHeight: '380px', overflowY: 'auto', padding: '0.5rem' }}>
           {allItems.length === 0 ? (
             <div style={{ padding: '2.5rem 1rem', textAlign: 'center', color: '#8E8E9A' }}>
-              <p style={{ margin: 0, fontSize: '0.9rem' }}>No matching complaints or actions found for "{query}".</p>
+              <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                {t('No matching complaints or actions found for')} "{query}".
+              </p>
             </div>
           ) : (
             allItems.map((item, idx) => {
@@ -283,11 +293,11 @@ const CommandPalette = ({ isOpen, onClose }) => {
           color: '#8E8E9A'
         }}>
           <div style={{ display: 'flex', gap: '1rem' }}>
-            <span><kbd style={{ backgroundColor: '#262633', padding: '1px 4px', borderRadius: '3px' }}>↑↓</kbd> to navigate</span>
-            <span><kbd style={{ backgroundColor: '#262633', padding: '1px 4px', borderRadius: '3px' }}>↵</kbd> to select</span>
-            <span><kbd style={{ backgroundColor: '#262633', padding: '1px 4px', borderRadius: '3px' }}>esc</kbd> to exit</span>
+            <span><kbd style={{ backgroundColor: '#262633', padding: '1px 4px', borderRadius: '3px' }}>↑↓</kbd> {t('to navigate')}</span>
+            <span><kbd style={{ backgroundColor: '#262633', padding: '1px 4px', borderRadius: '3px' }}>↵</kbd> {t('to select')}</span>
+            <span><kbd style={{ backgroundColor: '#262633', padding: '1px 4px', borderRadius: '3px' }}>esc</kbd> {t('to exit')}</span>
           </div>
-          <span>CivicPulse Quick Command</span>
+          <span>{t('CivicPulse Quick Command')}</span>
         </div>
       </div>
     </div>

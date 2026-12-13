@@ -10,7 +10,6 @@ import {
   Layers,
   ArrowRight,
   TrendingUp,
-  Download,
   Shuffle,
   ShieldAlert,
   Check,
@@ -21,7 +20,7 @@ import StatusBadge from '../../components/common/StatusBadge';
 import PriorityBadge from '../../components/common/PriorityBadge';
 import { useComplaints } from '../../context/ComplaintContext';
 import { DEPARTMENTS, ISSUE_CATEGORIES } from '../../constants/appConstants';
-import { calculateSLARemaining, exportComplaintsToCSV } from '../../utils/complaintUtils';
+import { calculateSLARemaining } from '../../utils/complaintUtils';
 
 const AdminDashboard = () => {
   const { complaints, overallStats, reassignDepartment } = useComplaints();
@@ -112,14 +111,6 @@ const AdminDashboard = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => exportComplaintsToCSV(complaints)}
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            <Download size={15} />
-            <span>Export CSV</span>
-          </button>
           <Link
             to="/admin/complaints"
             className="btn btn-secondary"

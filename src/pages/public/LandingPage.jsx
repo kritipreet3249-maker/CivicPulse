@@ -1,5 +1,5 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Clock,
   AlertTriangle,
@@ -23,9 +23,27 @@ import { STATUSES } from '../../constants/complaintStatuses';
 import { useLanguage } from '../../context/LanguageContext';
 
 const LandingPage = () => {
+  const location = useLocation();
   const { user } = useAuth();
   const { overallStats, complaints } = useComplaints();
   const { t } = useLanguage();
+  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+
+  const handleReportClick = (event) => {
+    if (!user) {
+      event.preventDefault();
+      setShowAuthPrompt(true);
+    }
+  };
+
+  useEffect(() => {
+    if (!location.hash) return undefined;
+
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [location.hash]);
 
   const previewComplaint = complaints[0] || {
     id: 'CMP-2026-0001',
@@ -154,7 +172,7 @@ const LandingPage = () => {
               </p>
 
               <div style={{ display: 'flex', gap: '0.85rem', flexWrap: 'wrap' }}>
-                <Link to={user ? "/report" : "/login"} className="btn btn-lg">
+                <Link to="/report" onClick={handleReportClick} className="btn btn-lg">
                   {t('Report an Issue')} <ArrowRight size={18} />
                 </Link>
                 <Link to="/complaints" className="btn btn-secondary btn-lg">
@@ -230,7 +248,7 @@ const LandingPage = () => {
                   <MapPin size={14} color="var(--brand-primary)" />
                   <span>{previewComplaint.location.address}</span>
                   <span>&bull;</span>
-                  <span style={{ fontWeight: 600, color: 'var(--brand-primary)' }}>{previewComplaint.department}</span>
+                  <span style={{ fontWeight: 600, color: 'var(--brand-primary)' }}>{t(previewComplaint.department)}</span>
                 </div>
 
                 {/* Simulated Stepper Indicator */}
@@ -289,49 +307,49 @@ const LandingPage = () => {
           }}>
             <div className="card card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', borderTop: '3px solid var(--brand-primary)' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--muted-text)', letterSpacing: '0.05em' }}>
-                Cumulative Inflow
+                {t('Cumulative Inflow')}
               </span>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--primary-ink)', letterSpacing: '-0.03em' }}>
                 {overallStats.total}
               </div>
-              <small style={{ color: 'var(--secondary-text)' }}>Grievances recorded in local state</small>
+              <small style={{ color: 'var(--secondary-text)' }}>{t('Grievances recorded in local state')}</small>
             </div>
 
             <div className="card card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', borderTop: '3px solid var(--status-progress)' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--muted-text)', letterSpacing: '0.05em' }}>
-                Active Operations
+                {t('Active Operations')}
               </span>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--status-progress)', letterSpacing: '-0.03em' }}>
                 {overallStats.inProgress}
               </div>
-              <small style={{ color: 'var(--secondary-text)' }}>Crews currently deployed on-site</small>
+              <small style={{ color: 'var(--secondary-text)' }}>{t('Crews currently deployed on-site')}</small>
             </div>
 
             <div className="card card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', borderTop: '3px solid var(--status-resolved)' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--muted-text)', letterSpacing: '0.05em' }}>
-                Verified Resolutions
+                {t('Verified Resolutions')}
               </span>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--status-resolved)', letterSpacing: '-0.03em' }}>
                 {overallStats.resolved}
               </div>
-              <small style={{ color: 'var(--secondary-text)' }}>Documented municipal closures</small>
+              <small style={{ color: 'var(--secondary-text)' }}>{t('Documented municipal closures')}</small>
             </div>
 
             <div className="card card-hover" style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', borderTop: '3px solid var(--brand-secondary)' }}>
               <span style={{ fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--muted-text)', letterSpacing: '0.05em' }}>
-                Resolution Index
+                {t('Resolution Index')}
               </span>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--brand-primary)', letterSpacing: '-0.03em' }}>
                 {overallStats.resolutionRate}%
               </div>
-              <small style={{ color: 'var(--secondary-text)' }}>Turnaround efficiency benchmark</small>
+              <small style={{ color: 'var(--secondary-text)' }}>{t('Turnaround efficiency benchmark')}</small>
             </div>
           </div>
         </div>
       </section>
 
       {/* 2. Structured Workflow (3 Steps) */}
-      <section style={{ padding: '5rem 1rem', borderBottom: '1px solid var(--borders)', backgroundColor: '#101015' }}>
+      <section id="how-it-works" style={{ padding: '5rem 1rem', borderBottom: '1px solid var(--borders)', backgroundColor: '#101015', scrollMarginTop: '80px' }}>
         <div className="container-main">
           <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <span style={{
@@ -343,11 +361,11 @@ const LandingPage = () => {
               display: 'block',
               marginBottom: '0.5rem'
             }}>
-              Operational Workflow
+              {t('Operational Workflow')}
             </span>
             <h2 style={{ fontSize: '2.1rem', marginBottom: '0.5rem' }}>{t('How CivicPulse Resolves City Issues')}</h2>
             <p style={{ maxWidth: '600px', margin: '0 auto', color: 'var(--secondary-text)' }}>
-              A 3-step lifecycle ensuring every grievance receives verifiable municipal attention.
+              {t('A 3-step lifecycle ensuring every grievance receives verifiable municipal attention.')}
             </p>
           </div>
 
@@ -376,7 +394,7 @@ const LandingPage = () => {
               </div>
               <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--primary-ink)' }}>{t('Report a Civic Issue')}</h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--secondary-text)', lineHeight: 1.6 }}>
-                Submit infrastructure or sanitation breakdowns with location, sector classification, severity tier, and photo evidence. Receive an instant traceable ID.
+                {t('Submit infrastructure or sanitation breakdowns with location, sector classification, severity tier, and photo evidence. Receive an instant traceable ID.')}
               </p>
             </div>
 
@@ -400,7 +418,7 @@ const LandingPage = () => {
               </div>
               <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--primary-ink)' }}>{t('Track Progress Transparently')}</h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--secondary-text)', lineHeight: 1.6 }}>
-                Follow chronological audit notes as municipal officers verify reports, assign departmental crews, and deploy supervisors on-site.
+                {t('Follow chronological audit notes as municipal officers verify reports, assign departmental crews, and deploy supervisors on-site.')}
               </p>
             </div>
 
@@ -424,7 +442,7 @@ const LandingPage = () => {
               </div>
               <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: 'var(--primary-ink)' }}>{t('Review Verified Resolution')}</h3>
               <p style={{ fontSize: '0.875rem', color: 'var(--secondary-text)', lineHeight: 1.6 }}>
-                Inspect mandatory documented resolution notes upon completion. Simulated in-app notifications notify citizens the moment work concludes.
+                {t('Inspect mandatory documented resolution notes upon completion. Simulated in-app notifications notify citizens the moment work concludes.')}
               </p>
             </div>
           </div>
@@ -432,7 +450,7 @@ const LandingPage = () => {
       </section>
 
       {/* 3. Issue Categories Grid */}
-      <section style={{ padding: '5rem 1rem', borderBottom: '1px solid var(--borders)' }}>
+      <section id="categories" style={{ padding: '5rem 1rem', borderBottom: '1px solid var(--borders)', scrollMarginTop: '80px' }}>
         <div className="container-main">
           <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <span style={{
@@ -448,7 +466,7 @@ const LandingPage = () => {
             </span>
             <h2 style={{ fontSize: '2.1rem', marginBottom: '0.5rem' }}>{t('Problem Categories & Routing')}</h2>
             <p style={{ maxWidth: '640px', margin: '0 auto', color: 'var(--secondary-text)' }}>
-              Standardized classification routes reports automatically to the appropriate municipal engineering branch.
+              {t('Standardized classification routes reports automatically to the appropriate municipal engineering branch.')}
             </p>
           </div>
 
@@ -512,7 +530,7 @@ const LandingPage = () => {
                     color: 'var(--muted-text)'
                   }}>
                     <span><strong>{cat.count}</strong> {t('recorded cases')}</span>
-                    <Link to="/report" style={{ fontWeight: 600, color: cat.color, display: 'flex', alignItems: 'center', gap: '3px' }}>
+                    <Link to="/report" onClick={handleReportClick} style={{ fontWeight: 600, color: cat.color, display: 'flex', alignItems: 'center', gap: '3px' }}>
                       {t('Report Issue')} <ArrowRight size={13} />
                     </Link>
                   </div>
@@ -548,20 +566,20 @@ const LandingPage = () => {
                 display: 'block',
                 marginBottom: '0.75rem'
               }}>
-                Open Governance Standards
+                {t('Open Governance Standards')}
               </span>
               <h2 style={{ color: '#FFFFFF', fontSize: '2.3rem', marginBottom: '1rem', lineHeight: 1.2, letterSpacing: '-0.03em' }}>
-                Accountability Through Immutable Audit Logs
+                {t('Accountability Through Immutable Audit Logs')}
               </h2>
               <p style={{ color: '#94A3B8', fontSize: '0.975rem', lineHeight: 1.65, marginBottom: '2rem' }}>
-                Every status progression, departmental handover, and resolution documentation is immutably timestamped and recorded. Citizens and municipal directors share complete visibility without hidden queues.
+                {t('Every status progression, departmental handover, and resolution documentation is immutably timestamped and recorded. Citizens and municipal directors share complete visibility without hidden queues.')}
               </p>
               <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                <Link to="/report" className="btn btn-lg" style={{ backgroundColor: '#ECA1A6', color: '#101015', borderColor: '#ECA1A6', fontWeight: 600 }}>
-                  Submit First Grievance
+                <Link to="/report" onClick={handleReportClick} className="btn btn-lg" style={{ backgroundColor: '#ECA1A6', color: '#101015', borderColor: '#ECA1A6', fontWeight: 600 }}>
+                  {t('Submit First Grievance')}
                 </Link>
                 <Link to="/contact" className="btn btn-outline btn-lg" style={{ color: '#FFFFFF', borderColor: '#475569' }}>
-                  Read Policy FAQs
+                  {t('Read Policy FAQs')}
                 </Link>
               </div>
             </div>
@@ -575,25 +593,25 @@ const LandingPage = () => {
               boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.4)'
             }}>
               <h4 style={{ color: '#FFFFFF', marginBottom: '1.25rem', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '0.5rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-                <Clock size={15} color="#60A5FA" /> Sample Audit Trail
+                <Clock size={15} color="#60A5FA" /> {t('Sample Audit Trail')}
               </h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div style={{ borderLeft: '3px solid #10B981', paddingLeft: '1rem' }}>
-                  <div style={{ fontSize: '0.8125rem', color: '#34D399', fontWeight: 600 }}>Resolved & Closed</div>
+                  <div style={{ fontSize: '0.8125rem', color: '#34D399', fontWeight: 600 }}>{t('Resolved & Closed')}</div>
                   <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '3px' }}>
-                    Compactor deployed; area sanitized &bull; Supervisor Rakesh Verma
+                    {t('Compactor deployed; area sanitized')} &bull; {t('Supervisor')} Rakesh Verma
                   </div>
                 </div>
                 <div style={{ borderLeft: '3px solid #7C3AED', paddingLeft: '1rem' }}>
-                  <div style={{ fontSize: '0.8125rem', color: '#C084FC', fontWeight: 600 }}>In Progress & Field Dispatch</div>
+                  <div style={{ fontSize: '0.8125rem', color: '#C084FC', fontWeight: 600 }}>{t('In Progress & Field Dispatch')}</div>
                   <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '3px' }}>
-                    Asphalt patch crew dispatched under Eng. Vikram Rao
+                    {t('Asphalt patch crew dispatched under')} Eng. Ashish Bhatt
                   </div>
                 </div>
                 <div style={{ borderLeft: '3px solid #F59E0B', paddingLeft: '1rem' }}>
-                  <div style={{ fontSize: '0.8125rem', color: '#FCD34D', fontWeight: 600 }}>Under Review & Assigned</div>
+                  <div style={{ fontSize: '0.8125rem', color: '#FCD34D', fontWeight: 600 }}>{t('Under Review & Assigned')}</div>
                   <div style={{ fontSize: '0.75rem', color: '#94A3B8', marginTop: '3px' }}>
-                    Classified and routed to Public Works &bull; Municipal Administrator
+                    {t('Classified and routed to Public Works')} &bull; {t('Municipal Administrator')}
                   </div>
                 </div>
               </div>
@@ -601,6 +619,45 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+      {showAuthPrompt && (
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="report-auth-title"
+          onClick={() => setShowAuthPrompt(false)}
+        >
+          <div className="modal-content animate-fade-up" onClick={(event) => event.stopPropagation()}>
+            <h2 id="report-auth-title" style={{ marginTop: 0 }}>{t('Sign in or create an account')}</h2>
+            <p style={{ color: 'var(--secondary-text)', marginBottom: '1.5rem' }}>
+              {t('Please log in or sign up to report an issue.')}
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setShowAuthPrompt(false)}
+              >
+                {t('Cancel')}
+              </button>
+              <Link
+                to="/login"
+                state={{ from: { pathname: '/report' } }}
+                className="btn btn-sm"
+              >
+                {t('Login')}
+              </Link>
+              <Link
+                to="/register"
+                state={{ from: { pathname: '/report' } }}
+                className="btn btn-sm"
+              >
+                {t('Sign up')}
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

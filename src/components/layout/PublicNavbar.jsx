@@ -69,8 +69,8 @@ const PublicNavbar = () => {
           >
             {t('Home')}
           </Link>
-          <a
-            href="#how-it-works"
+          <Link
+            to="/#how-it-works"
             style={{
               fontSize: '0.88rem',
               fontWeight: 500,
@@ -80,9 +80,9 @@ const PublicNavbar = () => {
             }}
           >
             {t('How It Works')}
-          </a>
-          <a
-            href="#categories"
+          </Link>
+          <Link
+            to="/#categories"
             style={{
               fontSize: '0.88rem',
               fontWeight: 500,
@@ -92,7 +92,19 @@ const PublicNavbar = () => {
             }}
           >
             {t('Categories')}
-          </a>
+          </Link>
+          <Link
+            to="/roadmap"
+            style={{
+              fontSize: '0.88rem',
+              fontWeight: 500,
+              color: location.pathname === '/roadmap' ? '#ECA1A6' : '#8E8E9A',
+              textDecoration: 'none',
+              transition: 'color 0.15s ease'
+            }}
+          >
+            React Roadmap
+          </Link>
           <Link
             to="/contact"
             style={{
@@ -191,6 +203,31 @@ const PublicNavbar = () => {
             style={{ color: '#8E8E9A', textDecoration: 'none', fontSize: '0.95rem' }}
           >
             {t('Contact & Support')}
+          </Link>
+          <Link
+            to="/#how-it-works"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#8E8E9A', textDecoration: 'none', fontSize: '0.95rem' }}
+          >
+            {t('How It Works')}
+          </Link>
+          <Link
+            to="/#categories"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ color: '#8E8E9A', textDecoration: 'none', fontSize: '0.95rem' }}
+          >
+            {t('Categories')}
+          </Link>
+          <Link
+            to="/roadmap"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{
+              color: location.pathname === '/roadmap' ? '#ECA1A6' : '#8E8E9A',
+              textDecoration: 'none',
+              fontSize: '0.95rem'
+            }}
+          >
+            React Roadmap
           </Link>
           <LanguageSelector style={{ width: '100%', borderRadius: '8px' }} />
           <Link

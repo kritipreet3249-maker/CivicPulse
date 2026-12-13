@@ -1,6 +1,7 @@
 // Storage Keys required by specification
 export const STORAGE_KEYS = {
   CURRENT_USER: 'civicpulse_current_user',
+  AUTH_MIGRATION: 'civicpulse_auth_migration_v1',
   REGISTERED_USERS: 'civicpulse_registered_users',
   COMPLAINTS: 'civicpulse_complaints',
   NOTIFICATIONS: 'civicpulse_notifications',
@@ -8,7 +9,8 @@ export const STORAGE_KEYS = {
   SETTINGS: 'civicpulse_settings',
   FEEDBACK: 'civicpulse_feedback',
   UPVOTES: 'civicpulse_upvotes',
-  SAVED_FILTERS: 'civicpulse_saved_filters'
+  SAVED_FILTERS: 'civicpulse_saved_filters',
+  REACT_ROADMAP_PROGRESS: 'civicpulse_react_roadmap_progress'
 };
 
 // Application Demo Users
@@ -58,9 +60,9 @@ export const DEPARTMENTS = [
 
 export const DEPARTMENT_STAFF_MEMBERS = {
   "Public Works": [
-    "Eng. Vikram Rao (Lead Engineer)",
-    "Officer Anita Roy (Road Inspector)",
-    "Crew Leader Amit Shah"
+    "Eng. Ashish Bhatt (Lead Engineer)",
+    "Officer Sanchi Bansal (Road Inspector)",
+    "Crew Leader Manan Khandelwal"
   ],
   "Sanitation": [
     "Supervisor Rakesh Verma",

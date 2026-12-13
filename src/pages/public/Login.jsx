@@ -1,21 +1,23 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Landmark, User, Shield, AlertCircle, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Landmark, AlertCircle, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { DEMO_USERS } from '../../constants/appConstants';
 
 const Login = () => {
-  const { loginAsDemoUser, loginWithCredentials } = useAuth();
+  const { user, loginWithCredentials, logout } = useAuth();
   const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState('citizen');
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
 
   const redirectAfterLogin = (role) => {
     const from = location.state?.from?.pathname;
-    if (from && from !== '/login') {
+    if (from && from !== '/login' && (from !== '/report' || role === 'citizen')) {
       navigate(from, { replace: true });
       return;
     }
@@ -23,10 +25,13 @@ const Login = () => {
     else navigate('/dashboard', { replace: true });
   };
 
-  const handleQuickLogin = (role) => {
-    const loggedUser = loginAsDemoUser(role);
-    if (loggedUser) {
-      redirectAfterLogin(loggedUser.role);
+  const handleDemoLogin = (demoUser) => {
+    setError('');
+    const result = loginWithCredentials(demoUser.email, 'demo', demoUser.role);
+    if (result.success) {
+      redirectAfterLogin(result.user.role);
+    } else {
+      setError(result.error || 'Authentication failed.');
     }
   };
 
@@ -39,7 +44,7 @@ const Login = () => {
       return;
     }
 
-    const res = loginWithCredentials(email, password);
+    const res = loginWithCredentials(email, password, role);
     if (res.success) {
       redirectAfterLogin(res.user.role);
     } else {
@@ -68,114 +73,26 @@ const Login = () => {
           </div>
           <h2 style={{ fontSize: '1.75rem', marginBottom: '0.35rem', color: '#FFFFFF' }}>{t('CivicPulse Demo Sign-In')}</h2>
           <p style={{ color: '#8E8E9A', fontSize: '0.9rem' }}>
-            {t('Select a verified municipal demo persona or enter demo credentials')}
+            {t('Sign in with the email and account type you used to register.')}
           </p>
         </div>
 
-        {/* 1. Fast Role Selection Section */}
-        <div className="card" style={{ marginBottom: '1.5rem' }}>
-          <div style={{
-            fontSize: '0.8125rem',
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            color: 'var(--muted-text)',
-            marginBottom: '1rem'
-          }}>
-            {t('Instant Demo Persona Switcher')}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {/* Citizen Persona */}
+        {user && (
+          <div className="card" style={{ marginBottom: '1.5rem' }}>
+            <p style={{ marginBottom: '0.75rem' }}>
+              You are signed in as <strong>{user.name}</strong> ({user.role}). Log out before signing in to another account.
+            </p>
             <button
               type="button"
-              onClick={() => handleQuickLogin('citizen')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '0.85rem 1rem',
-                backgroundColor: '#16161D',
-                border: '1px solid #2E2E3A',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                textAlign: 'left',
-                transition: 'border-color 0.15s ease'
-              }}
+              className="btn btn-secondary btn-sm"
+              onClick={() => logout()}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '50%',
-                  backgroundColor: 'rgba(236, 161, 166, 0.15)',
-                  border: '1px solid rgba(236, 161, 166, 0.3)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ECA1A6'
-                }}>
-                  <User size={18} />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#FFFFFF' }}>
-                    {t('Citizen User')} (USR-101)
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#8E8E9A' }}>
-                    citizen@civicpulse.org &bull; {t('Report & track grievances')}
-                  </div>
-                </div>
-              </div>
-              <ArrowRight size={16} color="#8E8E9A" />
+              {t('Log out')}
             </button>
-
-            {/* Municipal Administrator Persona */}
-            <button
-              type="button"
-              onClick={() => handleQuickLogin('admin')}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '0.85rem 1rem',
-                backgroundColor: '#16161D',
-                border: '1px solid #2E2E3A',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                textAlign: 'left',
-                transition: 'border-color 0.15s ease'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '50%',
-                  backgroundColor: 'rgba(236, 161, 166, 0.15)',
-                  border: '1px solid rgba(236, 161, 166, 0.3)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#ECA1A6'
-                }}>
-                  <Shield size={18} />
-                </div>
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.875rem', color: '#FFFFFF' }}>
-                    {t('Municipal Administrator')} (USR-201)
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: '#8E8E9A' }}>
-                    admin@civicpulse.org &bull; {t('City-wide complaint triage and assignment')}
-                  </div>
-                </div>
-              </div>
-              <ArrowRight size={16} color="#8E8E9A" />
-            </button>
-
           </div>
-        </div>
+        )}
 
-        {/* 2. Custom Login Form */}
+        {/* Sign In Form */}
         <div className="card" style={{ marginBottom: '1.5rem' }}>
           <div style={{
             fontSize: '0.8125rem',
@@ -186,7 +103,7 @@ const Login = () => {
             alignItems: 'center',
             justifyContent: 'space-between'
           }}>
-            <span>{t('Or Sign In with Email')}</span>
+            <span>{t('Sign In with Email')}</span>
             <span style={{ fontSize: '0.75rem', color: 'var(--muted-text)' }}>{t('Demo Mode Active')}</span>
           </div>
 
@@ -209,39 +126,77 @@ const Login = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label className="form-label">{t('Email Address')}</label>
+              <label className="form-label" htmlFor="login-role">{t('I am a')}</label>
+              <select
+                id="login-role"
+                className="form-select"
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+              >
+                <option value="citizen">{t('Citizen')}</option>
+                <option value="admin">{t('Admin')}</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="login-email">{t('Email Address')}</label>
               <input
+                id="login-email"
                 type="email"
                 className="form-input"
                 placeholder={t('e.g., citizen@civicpulse.org')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={!!user}
+                required
               />
             </div>
 
             <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-              <label className="form-label">
+              <label className="form-label" htmlFor="login-password">
                 <span>{t('Demo Password')}</span>
                 <span className="form-hint">{t('Any non-empty password')}</span>
               </label>
               <input
+                id="login-password"
                 type="password"
                 className="form-input"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={!!user}
+                required
               />
             </div>
 
-            <button type="submit" className="btn" style={{ width: '100%' }}>
+            <button type="submit" className="btn" style={{ width: '100%' }} disabled={!!user}>
               {t('Sign In to Portal')}
             </button>
           </form>
         </div>
 
+        <div className="card" style={{ marginBottom: '1.5rem' }}>
+          <p style={{ margin: '0 0 1rem', color: 'var(--secondary-text)', fontSize: '0.9rem' }}>
+            {t('Or sign in instantly with a demo account')}
+          </p>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            {DEMO_USERS.map((demoUser) => (
+              <button
+                key={demoUser.id}
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => handleDemoLogin(demoUser)}
+                disabled={!!user}
+              >
+                {t('Continue as')} {t(demoUser.role === 'admin' ? 'Admin' : 'Citizen')}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <p style={{ textAlign: 'center', color: 'var(--secondary-text)', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
           {t('New to CivicPulse?')}{' '}
-          <Link to="/register" style={{ color: '#ECA1A6', fontWeight: 600, textDecoration: 'none' }}>{t('Create an account')}</Link>
+          <Link to="/register" state={location.state} style={{ color: '#ECA1A6', fontWeight: 600, textDecoration: 'none' }}>{t('Create an account')}</Link>
         </p>
 
         {/* 3. Security Limitation Notice */}

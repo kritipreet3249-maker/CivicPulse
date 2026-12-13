@@ -4,16 +4,13 @@ import {
   Search,
   Bell,
   Menu,
-  Download,
   PlusCircle,
   LogOut,
   User,
   CheckCircle2
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { useComplaints } from '../../context/ComplaintContext';
 import { useNotifications } from '../../context/NotificationContext';
-import { exportComplaintsToCSV } from '../../utils/complaintUtils';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageSelector from '../common/LanguageSelector';
 
@@ -30,7 +27,6 @@ const ROUTE_INFO = {
 
 const Navbar = ({ onToggleMobile, onOpenSearch }) => {
   const { user, logout } = useAuth();
-  const { complaints } = useComplaints();
   const { notifications, unreadCount, markAsRead } = useNotifications();
   const location = useLocation();
   const navigate = useNavigate();
@@ -113,8 +109,7 @@ const Navbar = ({ onToggleMobile, onOpenSearch }) => {
       {/* Right Side: Action Button + Search + Bell + Avatar (Screenshot layout) */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
         <LanguageSelector className="hide-mobile" />
-        {/* Primary Action Button (Matches [Export Report] pill button from screenshot) */}
-        {user?.role === 'citizen' ? (
+        {user?.role === 'citizen' && (
           <Link
             to="/report"
             className="hide-mobile"
@@ -135,29 +130,6 @@ const Navbar = ({ onToggleMobile, onOpenSearch }) => {
             <PlusCircle size={15} strokeWidth={2.4} />
             <span>{t('Report Issue')}</span>
           </Link>
-        ) : (
-          <button
-            onClick={() => exportComplaintsToCSV(complaints)}
-            className="hide-mobile"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '0.5rem 1.15rem',
-              backgroundColor: '#ECA1A6',
-              color: '#141419',
-              border: 'none',
-              borderRadius: '999px',
-              fontWeight: 600,
-              fontSize: '0.825rem',
-              cursor: 'pointer',
-              transition: 'opacity 0.15s ease'
-            }}
-            title={t('Download CSV report')}
-          >
-            <Download size={15} strokeWidth={2.4} />
-            <span>{t('Export Report')}</span>
-          </button>
         )}
 
         {/* Search trigger */}

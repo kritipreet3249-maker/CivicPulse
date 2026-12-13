@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, PlusCircle, X, Download, Clock, ThumbsUp } from 'lucide-react';
+import { Search, PlusCircle, X, Clock, ThumbsUp } from 'lucide-react';
 import StatusBadge from '../../components/common/StatusBadge';
 import PriorityBadge from '../../components/common/PriorityBadge';
 import EmptyState from '../../components/common/EmptyState';
@@ -8,7 +8,7 @@ import Pagination from '../../components/common/Pagination';
 import { useComplaints } from '../../context/ComplaintContext';
 import { ISSUE_CATEGORIES } from '../../constants/appConstants';
 import { STATUS_LIST } from '../../constants/complaintStatuses';
-import { filterAndSortComplaints, calculateSLARemaining, exportComplaintsToCSV } from '../../utils/complaintUtils';
+import { filterAndSortComplaints, calculateSLARemaining } from '../../utils/complaintUtils';
 import { formatDate, formatRelativeTime } from '../../utils/dateUtils';
 
 const PAGE_SIZE = 6;
@@ -74,20 +74,10 @@ const MyComplaints = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.65rem' }}>
-          <button
-            onClick={() => exportComplaintsToCSV(citizenComplaints, 'my_complaints_archive.csv')}
-            className="btn btn-secondary btn-sm"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-          >
-            <Download size={14} />
-            <span>Export CSV</span>
-          </button>
-          <Link to="/report" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
-            <PlusCircle size={15} />
-            <span>Report New Issue</span>
-          </Link>
-        </div>
+        <Link to="/report" className="btn btn-primary btn-sm" style={{ textDecoration: 'none' }}>
+          <PlusCircle size={15} />
+          <span>Report New Issue</span>
+        </Link>
       </div>
 
       {/* Filter and Search Bar */}

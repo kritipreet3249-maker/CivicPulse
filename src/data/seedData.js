@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, DEMO_USERS, CITY_AREA_COORDINATES } from '../constants/appConstants';
+import { STORAGE_KEYS, CITY_AREA_COORDINATES } from '../constants/appConstants';
 import { getStoredData, setStoredData, clearAllCivicPulseData } from '../utils/storage';
 
 const createPhotoPlaceholder = (title, statusTag = 'Evidence', accent = '#87B89A') =>
@@ -23,7 +23,7 @@ export const INITIAL_COMPLAINTS = [
     citizenPhone: "+91 98765 43210",
     citizenEmail: "citizen@example.com",
     department: "Public Works",
-    assignedTo: "Eng. Vikram Rao (Lead Engineer)",
+    assignedTo: "Eng. Ashish Bhatt",
     createdAt: "2026-10-09T08:30:00.000Z",
     updatedAt: "2026-10-11T14:15:00.000Z",
     dueDate: "2026-10-16T18:00:00.000Z",
@@ -49,7 +49,7 @@ export const INITIAL_COMPLAINTS = [
       {
         id: "EVT-003",
         status: "In Progress",
-        message: "Asphalt patch crew dispatched under supervision of Eng. Vikram Rao.",
+        message: "Asphalt patch crew dispatched under supervision of Eng. Ashish Bhatt.",
         updatedBy: "Municipal Administrator",
         timestamp: "2026-10-11T14:15:00.000Z"
       }
@@ -358,7 +358,7 @@ export const SCENARIO_RESOLUTION_SHOWCASE = [
             id: "EVT-004",
             status: "Resolved",
             message: "Road patch operation finished and inspected.",
-            updatedBy: "Eng. Vikram Rao",
+            updatedBy: "Eng. Ashish Bhatt",
             timestamp: "2026-10-12T17:00:00.000Z"
           }
         ]
@@ -477,10 +477,6 @@ export const initializeSeedData = () => {
     setStoredData(STORAGE_KEYS.SETTINGS, INITIAL_SETTINGS);
   }
 
-  // If no user is logged in, default to Citizen User for immediate out-of-the-box demo usability
-  if (!getStoredData(STORAGE_KEYS.CURRENT_USER)) {
-    setStoredData(STORAGE_KEYS.CURRENT_USER, DEMO_USERS[0]);
-  }
 };
 
 /**
@@ -510,6 +506,5 @@ export const resetDemoData = () => {
     activeScenario: 'STANDARD',
     lastResetAt: new Date().toISOString()
   });
-  setStoredData(STORAGE_KEYS.CURRENT_USER, DEMO_USERS[0]);
   return true;
 };

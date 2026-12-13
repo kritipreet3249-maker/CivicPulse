@@ -5,6 +5,7 @@ import Navbar from './Navbar';
 import PublicNavbar from './PublicNavbar';
 import Footer from './Footer';
 import CommandPalette from '../common/CommandPalette';
+import SupportChatbot from '../common/SupportChatbot';
 
 const AppLayout = ({ children }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -29,7 +30,7 @@ const AppLayout = ({ children }) => {
   }, []);
 
   // Check if route is public
-  const isPublicRoute = ['/', '/login', '/register', '/contact'].includes(location.pathname);
+  const isPublicRoute = ['/', '/login', '/register', '/contact', '/roadmap'].includes(location.pathname);
 
   if (isPublicRoute) {
     return (
@@ -45,6 +46,7 @@ const AppLayout = ({ children }) => {
         <PublicNavbar />
         <main style={{ flex: 1 }}>{children}</main>
         <Footer />
+        <SupportChatbot />
       </div>
     );
   }
@@ -101,6 +103,7 @@ const AppLayout = ({ children }) => {
           isOpen={searchOpen}
           onClose={() => setSearchOpen(false)}
         />
+        <SupportChatbot />
       </div>
     </div>
   );

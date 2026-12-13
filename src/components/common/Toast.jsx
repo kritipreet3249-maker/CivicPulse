@@ -37,7 +37,7 @@ const Toast = ({ message, type = 'success', onClose }) => {
         bottom: '24px',
         right: '24px',
         zIndex: 1100,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: '#1E1E26',
         border: '1px solid var(--borders)',
         borderLeft: `4px solid ${borderColor}`,
         borderRadius: 'var(--radius-sm)',

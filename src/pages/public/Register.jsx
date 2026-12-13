@@ -1,19 +1,42 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AlertCircle, Landmark, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { DEMO_USERS } from '../../constants/appConstants';
 
 const Register = () => {
-  const { registerCitizen } = useAuth();
+  const { user, logout, registerUser, loginWithCredentials } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const location = useLocation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [role, setRole] = useState('citizen');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+
+  const redirectAfterLogin = (accountRole) => {
+    const from = location.state?.from?.pathname;
+    if (from && from !== '/login' && from !== '/register'
+      && (from !== '/report' || accountRole === 'citizen')) {
+      navigate(from, { replace: true });
+      return;
+    }
+    navigate(accountRole === 'admin' ? '/admin/dashboard' : '/dashboard', { replace: true });
+  };
+
+  const handleDemoLogin = (demoUser) => {
+    setError('');
+    const result = loginWithCredentials(demoUser.email, 'demo', demoUser.role);
+    if (result.success) {
+      redirectAfterLogin(result.user.role);
+    } else {
+      setError(result.error || 'Authentication failed.');
+    }
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -29,9 +52,13 @@ const Register = () => {
       return;
     }
 
-    const result = registerCitizen({ name, email, phone });
+    const result = registerUser({ name, email, phone, role });
     if (result.success) {
-      navigate('/dashboard', { replace: true });
+      const from = location.state?.from?.pathname;
+      navigate(from && from !== '/login' && from !== '/register'
+        && (from !== '/report' || role === 'citizen')
+        ? from
+        : role === 'admin' ? '/admin/dashboard' : '/dashboard', { replace: true });
     } else {
       setError(result.error);
     }
@@ -54,11 +81,26 @@ const Register = () => {
           }}>
             <Landmark size={24} strokeWidth={2.4} />
           </div>
-          <h2 style={{ fontSize: '1.75rem', marginBottom: '0.35rem', color: '#FFFFFF' }}>{t('Create your citizen account')}</h2>
+          <h2 style={{ fontSize: '1.75rem', marginBottom: '0.35rem', color: '#FFFFFF' }}>{t('Create your account')}</h2>
           <p style={{ color: '#8E8E9A', fontSize: '0.9rem' }}>
             {t('Join CivicPulse to report issues and track city responses.')}
           </p>
         </div>
+
+        {user && (
+          <div className="card" style={{ marginBottom: '1.5rem' }}>
+            <p style={{ marginBottom: '0.75rem' }}>
+              You are signed in as <strong>{user.name}</strong> ({user.role}). Log out before creating another account.
+            </p>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => logout()}
+            >
+              {t('Log out')}
+            </button>
+          </div>
+        )}
 
         <div className="card">
           {error && (
@@ -80,6 +122,19 @@ const Register = () => {
 
           <form onSubmit={handleSubmit}>
             <div className="form-group">
+              <label className="form-label" htmlFor="register-role">{t('I am a')}</label>
+              <select
+                id="register-role"
+                className="form-select"
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+              >
+                <option value="citizen">{t('Citizen')}</option>
+                <option value="admin">{t('Admin')}</option>
+              </select>
+            </div>
+
+            <div className="form-group">
               <label className="form-label" htmlFor="register-name">{t('Full name')}</label>
               <input
                 id="register-name"
@@ -88,6 +143,7 @@ const Register = () => {
                 autoComplete="name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
+                disabled={!!user}
                 required
               />
             </div>
@@ -101,6 +157,7 @@ const Register = () => {
                 autoComplete="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
+                disabled={!!user}
                 required
               />
             </div>
@@ -114,6 +171,7 @@ const Register = () => {
                 autoComplete="tel"
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
+                disabled={!!user}
                 required
               />
             </div>
@@ -127,6 +185,7 @@ const Register = () => {
                 autoComplete="new-password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
+                disabled={!!user}
                 minLength={8}
                 required
               />
@@ -141,12 +200,13 @@ const Register = () => {
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
+                disabled={!!user}
                 minLength={8}
                 required
               />
             </div>
 
-            <button type="submit" className="btn" style={{ width: '100%' }}>
+            <button type="submit" className="btn" style={{ width: '100%' }} disabled={!!user}>
               <UserPlus size={17} /> {t('Create account')}
             </button>
           </form>
@@ -156,9 +216,28 @@ const Register = () => {
           </p>
         </div>
 
+        <div className="card" style={{ marginTop: '1.5rem' }}>
+          <p style={{ margin: '0 0 1rem', color: 'var(--secondary-text)', fontSize: '0.9rem' }}>
+            {t('Already registered? Try a demo account')}
+          </p>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            {DEMO_USERS.map((demoUser) => (
+              <button
+                key={demoUser.id}
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => handleDemoLogin(demoUser)}
+                disabled={!!user}
+              >
+                {t('Continue as')} {t(demoUser.role === 'admin' ? 'Admin' : 'Citizen')}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <p style={{ textAlign: 'center', color: 'var(--secondary-text)', fontSize: '0.875rem', marginTop: '1.5rem' }}>
           {t('Already have an account?')}{' '}
-          <Link to="/login" style={{ color: '#ECA1A6', fontWeight: 600, textDecoration: 'none' }}>{t('Login')}</Link>
+          <Link to="/login" state={location.state} style={{ color: '#ECA1A6', fontWeight: 600, textDecoration: 'none' }}>{t('Login')}</Link>
         </p>
       </div>
     </div>

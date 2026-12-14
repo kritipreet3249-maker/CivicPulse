@@ -30,7 +30,7 @@ const AppLayout = ({ children }) => {
   }, []);
 
   // Check if route is public
-  const isPublicRoute = ['/', '/login', '/register', '/contact', '/roadmap'].includes(location.pathname);
+  const isPublicRoute = ['/', '/login', '/register', '/contact'].includes(location.pathname);
 
   if (isPublicRoute) {
     return (

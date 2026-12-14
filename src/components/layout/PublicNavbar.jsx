@@ -94,18 +94,6 @@ const PublicNavbar = () => {
             {t('Categories')}
           </Link>
           <Link
-            to="/roadmap"
-            style={{
-              fontSize: '0.88rem',
-              fontWeight: 500,
-              color: location.pathname === '/roadmap' ? '#ECA1A6' : '#8E8E9A',
-              textDecoration: 'none',
-              transition: 'color 0.15s ease'
-            }}
-          >
-            React Roadmap
-          </Link>
-          <Link
             to="/contact"
             style={{
               fontSize: '0.88rem',
@@ -217,17 +205,6 @@ const PublicNavbar = () => {
             style={{ color: '#8E8E9A', textDecoration: 'none', fontSize: '0.95rem' }}
           >
             {t('Categories')}
-          </Link>
-          <Link
-            to="/roadmap"
-            onClick={() => setMobileMenuOpen(false)}
-            style={{
-              color: location.pathname === '/roadmap' ? '#ECA1A6' : '#8E8E9A',
-              textDecoration: 'none',
-              fontSize: '0.95rem'
-            }}
-          >
-            React Roadmap
           </Link>
           <LanguageSelector style={{ width: '100%', borderRadius: '8px' }} />
           <Link

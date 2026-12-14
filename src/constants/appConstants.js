@@ -9,8 +9,7 @@ export const STORAGE_KEYS = {
   SETTINGS: 'civicpulse_settings',
   FEEDBACK: 'civicpulse_feedback',
   UPVOTES: 'civicpulse_upvotes',
-  SAVED_FILTERS: 'civicpulse_saved_filters',
-  REACT_ROADMAP_PROGRESS: 'civicpulse_react_roadmap_progress'
+  SAVED_FILTERS: 'civicpulse_saved_filters'
 };
 
 // Application Demo Users
